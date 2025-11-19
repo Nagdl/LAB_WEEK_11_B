@@ -1,0 +1,33 @@
+1. When a user takes a picture, that picture is stored in a path based on the given URI. In which part of the code handles this? (Copy that part of the code as the answer)
+Jawaban:
+Bagian kode yang menangani instruksi agar kamera menyimpan hasil foto ke lokasi URI yang spesifik adalah saat launcher dipanggil dengan membawa URI tersebut sebagai parameter.
+
+takePictureLauncher.launch(photoInfo?.uri)
+
+Saat launch dipanggil, URI yang dihasilkan oleh FileProvider dikirimkan ke aplikasi kamera. Aplikasi kamera menggunakan URI ini sebagai lokasi tujuan ("target output") untuk menulis data gambar yang baru saja diambil.
+
+2. In your FileInfo.kt, there are 5 attributes. On the first attribute, what does the URI refer to? And on the fourth attribute, what does relativePath refer to?
+Jawaban:
+- URI: val uri: Uri merujuk pada Content URI sementara yang dihasilkan oleh FileProvider. URI ini berfungsi sebagai alamat aman yang diberikan kepada aplikasi kamera eksternal agar dapat menulis hasil foto ke dalam penyimpanan privat aplikasi kita tanpa perlu memberikan akses penyimpanan penuh
+
+- relativePath: Merujuk pada nama folder direktori di Shared Storage.Contoh nilainya adalah Pictures/ atau Movies/. Atribut ini memberitahu MediaStore di folder mana file tersebut harus dikategorikan agar muncul di galeri dengan rapi.
+
+3. [Bonus] Explain the chronological order from when a user takes a picture until the file is stored in the MediaStore.
+Jawaban:
+1) Button Click & Setup: Pengguna menekan tombol "Photo". Aplikasi memanggil providerFileManager.generatePhotoUri().
+
+2) File & URI Creation: Aplikasi membuat objek File kosong di penyimpanan internal aplikasi dan menghasilkan URI sementara menggunakan FileProvider .
+
+3) Launch Camera: Aplikasi meluncurkan kamera eksternal (takePictureLauncher.launch(uri)) dengan membawa URI tadi sebagai target penyimpanan.
+
+4) Capture: Pengguna mengambil foto. Aplikasi kamera menyimpan data gambar ke lokasi URI yang diberikan (file kini terisi data secara fisik).
+
+5) Callback: Aplikasi kamera tertutup, dan MainActivity menerima sinyal sukses melalui registerForActivityResult .
+
+6) Insert to MediaStore: Di dalam callback, fungsi insertImageToStore() dipanggil.
+
+7) Copy Data:
+- ContentResolver membuat entri baru kosong di database MediaStore publik (Galeri).
+- Stream dibuka untuk membaca file asli (dari langkah 2) dan menyalin isinya (IOUtils.copy) ke entri MediaStore yang baru dibuat.
+
+8) Finish: Foto kini muncul di aplikasi Galeri publik pengguna.
